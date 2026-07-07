@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Loading...</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+
+</head>
+<body>
+
+<div id="enter-screen">
+    <div class="enter-box">
+        <h1 id="enter-title">Welcome</h1>
+        <p>Click anywhere to enter</p>
+    </div>
+</div>
+
+<div id="background">
+    <div class="gradient"></div>
+    <div class="noise"></div>
+    <div id="particles"></div>
+    <div id="mouse-glow"></div>
+    <img id="background-character" src="assets/background.png" alt="Background">
+</div>
+
+<main id="main">
+    <section id="profile-card">
+        <img id="avatar" src="assets/profile.png" alt="Avatar">
+        <h1 id="name">Your Name</h1>
+        <p id="username">@username</p>
+
+        <div id="typing-container">
+            <span id="typing-text"></span>
+            <span id="cursor">|</span>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="socials" id="socials">
+            <a class="social-btn" id="instagram-link" href="#" target="_blank">
+                <div class="left">
+                    <i class="fab fa-instagram"></i>
+                    <span>Instagram</span>
+                </div>
+                <i class="fas fa-arrow-up-right-from-square"></i>
+            </a>
+
+            <a class="social-btn" id="github-link" href="#" target="_blank">
+                <div class="left">
+                    <i class="fab fa-github"></i>
+                    <span>GitHub</span>
+                </div>
+                <i class="fas fa-arrow-up-right-from-square"></i>
+            </a>
+
+            <a class="social-btn" id="spotify-link" href="#" target="_blank">
+                <div class="left">
+                    <i class="fab fa-spotify"></i>
+                    <span>Spotify</span>
+                </div>
+                <i class="fas fa-arrow-up-right-from-square"></i>
+            </a>
+
+            <a class="social-btn" id="youtube-link" href="#" target="_blank">
+                <div class="left">
+                    <i class="fab fa-youtube"></i>
+                    <span>YouTube</span>
+                </div>
+                <i class="fas fa-arrow-up-right-from-square"></i>
+            </a>
+
+            <a class="social-btn" id="bandlab-link" href="#" target="_blank">
+                <div class="left">
+                    <i class="fas fa-music"></i>
+                    <span>BandLab</span>
+                </div>
+                <i class="fas fa-arrow-up-right-from-square"></i>
+            </a>
+
+            <a class="social-btn" id="gmail-link" href="mailto:youremail@example.com">
+                <div class="left">
+                    <i class="fas fa-envelope"></i>
+                    <span>Gmail</span>
+                </div>
+                <i class="fas fa-arrow-up-right-from-square"></i>
+            </a>
+        </div>
+
+        <div id="extra-links" class="socials"></div>
+    </section>
+</main>
+
+<div id="music-player">
+    <button id="music-toggle">
+        <i class="fas fa-play"></i>
+    </button>
+    <div class="song-info">
+        <span id="song-title">Loading...</span>
+    </div>
+</div>
+
+<audio id="music" loop></audio>
+
+<div id="loader"></div>
+
+<script src="config.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
