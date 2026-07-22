@@ -11,6 +11,20 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="stylesheet" href="styles.css">
 
+    <style>
+        #avatar{
+            width:210px;
+            height:210px;
+        }
+
+        @media(max-width:500px){
+            #avatar{
+                width:110px;
+                height:110px;
+            }
+        }
+    </style>
+
 </head>
 <body>
 
@@ -32,6 +46,7 @@
 <main id="main">
     <section id="profile-card">
         <img id="avatar" src="assets/profile.png" alt="Avatar">
+
         <h1 id="name">Your Name</h1>
         <p id="username">@username</p>
 
@@ -100,6 +115,7 @@
     <button id="music-toggle">
         <i class="fas fa-play"></i>
     </button>
+
     <div class="song-info">
         <span id="song-title">Loading...</span>
     </div>
