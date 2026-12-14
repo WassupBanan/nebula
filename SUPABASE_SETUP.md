@@ -9,7 +9,7 @@ Nebula is configured for one personal owner account. Visitors can read the publi
 5. Copy the Project URL and anon/publishable key from Project Settings → API.
 
 ## 2. Configure the website
-Copy supabase-config.js.example to supabase-config.js and replace the two placeholders. The anon key is intended for browser use; never put a service-role key in this repository.
+Edit the existing supabase-config.js file and replace its two placeholders with your project URL and anon/publishable key. The anon key is intended for browser use; never put a service-role key in this repository.
 
 ## 3. Run the database setup
 Open Supabase SQL Editor, paste supabase-setup.sql, and run it. This creates the profile table, row-level security policies and public asset bucket with owner-folder upload rules.
