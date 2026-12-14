@@ -19,6 +19,37 @@ $("add-link").addEventListener("click",()=>{links.push({label:"New link",url:"ht
 for(const id of ["name","username","bio","accent","page-color","card-style","card-width","card-radius","particles","enter-screen","song-title","music-url","background-url"]){$(id).addEventListener("input",()=>{if(id==="card-width")$("width-output").textContent=$("card-width").value+"px";if(id==="card-radius")$("radius-output").textContent=$("card-radius").value+"px";renderPreview();});}
 async function upload(file,kind){if(!file||!user)return null;if(file.size>50*1024*1024)throw Error("Files must be smaller than 50 MB.");if(!/^(image\/(jpeg|png|webp|gif)|audio\/(mpeg|mp4|ogg|wav))$/.test(file.type))throw Error("Unsupported file type.");const safe=file.name.replace(/[^a-z0-9._-]/gi,"-"),path=user.id+"/"+kind+"-"+Date.now()+"-"+safe,{error}=await supabase.storage.from("nebula-assets").upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;return supabase.storage.from("nebula-assets").getPublicUrl(path).data.publicUrl;}
 $("avatar-file").addEventListener("change",async e=>{try{const url=await upload(e.target.files[0],"avatar");if(url){profile.avatar=url;$("avatar-thumb").src=url;renderPreview();}}catch(err){alert(err.message);}});
+
+// GIPHY background picker. The API key is stored only in this browser's Studio.
+const giphyKey=$("giphy-key"),giphyQuery=$("giphy-query"),giphyResults=$("giphy-results"),giphyMessage=$("giphy-message"),giphyButton=$("giphy-search");
+giphyKey.value=localStorage.getItem("nebula_giphy_api_key")||"";
+giphyKey.addEventListener("change",()=>{localStorage.setItem("nebula_giphy_api_key",giphyKey.value.trim());giphyMessage.textContent=giphyKey.value.trim()?"API key saved in this browser. Search for a GIF.":"Add your GIPHY API key to start searching.";});
+async function searchGiphy(){
+ const key=giphyKey.value.trim(),query=giphyQuery.value.trim();
+ if(!key){giphyMessage.textContent="Add your GIPHY API key first.";giphyKey.focus();return;}
+ if(!query){giphyMessage.textContent="Type something to search for.";giphyQuery.focus();return;}
+ giphyButton.disabled=true;giphyMessage.textContent="Searching GIPHY…";giphyResults.replaceChildren();
+ try{
+  const params=new URLSearchParams({api_key:key,q:query,limit:"12",rating:"g",lang:"en"});
+  const response=await fetch("https://api.giphy.com/v1/gifs/search?"+params.toString());
+  const payload=await response.json();
+  if(!response.ok)throw new Error(payload?.meta?.msg||"GIPHY request failed. Check your API key.");
+  if(!payload.data?.length){giphyMessage.textContent="No GIFs found. Try another search.";return;}
+  giphyMessage.textContent="Choose a GIF to use it as your background.";
+  payload.data.forEach(gif=>{
+   const imageUrl=gif.images?.fixed_width_small?.url||gif.images?.preview_gif?.url;
+   const originalUrl=gif.images?.original?.url;
+   if(!imageUrl||!originalUrl)return;
+   const button=document.createElement("button");button.type="button";button.className="giphy-result";button.title=gif.title||"Use this GIF";
+   const image=document.createElement("img");image.src=imageUrl;image.alt=gif.title||"GIPHY result";image.loading="lazy";
+   button.append(image);button.addEventListener("click",()=>{profile.background=originalUrl;$("background-url").value=originalUrl;renderPreview();giphyMessage.textContent="GIF selected. Save changes to publish it.";});
+   giphyResults.append(button);
+  });
+ }catch(err){giphyMessage.textContent=err.message||"Could not load GIFs. Please try again.";}
+ finally{giphyButton.disabled=false;}
+}
+giphyButton.addEventListener("click",searchGiphy);
+giphyQuery.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchGiphy();}});
 $("background-file").addEventListener("change",async e=>{try{const url=await upload(e.target.files[0],"background");if(url){profile.background=url;$("background-url").value=url;renderPreview();}}catch(err){alert(err.message);}});
 $("music-file").addEventListener("change",async e=>{try{const url=await upload(e.target.files[0],"audio");if(url){profile.music=url;$("music-url").value=url;renderPreview();}}catch(err){alert(err.message);}});
 $("remove-avatar").addEventListener("click",()=>{profile.avatar="";$("avatar-thumb").removeAttribute("src");renderPreview();});
