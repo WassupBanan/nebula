@@ -20,13 +20,12 @@ async function setupPresence(client){
    const online=Object.values(state).flat().some(entry=>entry?.role==="owner");
    setStatus(online);
   });
-  const {error}=await channel.subscribe(async status=>{
+  channel.subscribe(async status=>{
    if(status==="SUBSCRIBED"&&ownerId){
     const {error:trackError}=await channel.track({role:"owner",user_id:ownerId,online_at:new Date().toISOString()});
     if(trackError)console.warn("Nebula presence tracking unavailable",trackError);
    }
   });
-  if(error)throw error;
   client.auth.onAuthStateChange(async(_event,nextSession)=>{
    ownerId=nextSession?.user?.id||null;
    if(ownerId){
