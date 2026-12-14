@@ -6,6 +6,38 @@ function apply(p){active={...base,...p};root.style.setProperty("--accent",active
 function makeParticles(){const box=$("particles");box.replaceChildren();for(let i=0;i<18;i++){const dot=document.createElement("i");dot.className="particle";dot.style.left=Math.random()*100+"%";dot.style.bottom="-8px";dot.style.animationDuration=(12+Math.random()*16)+"s";dot.style.animationDelay=(-Math.random()*22)+"s";box.append(dot)}}
 $("enter-screen").addEventListener("click",()=>$("enter-screen").classList.add("hidden"));toggle.addEventListener("click",async()=>{if(!audio.src)return;if(audio.paused){try{await audio.play();toggle.innerHTML='<i class="fa-solid fa-pause"></i>';$("music-state").textContent="PLAYING"}catch{$("music-state").textContent="UNAVAILABLE"}}else{audio.pause();toggle.innerHTML='<i class="fa-solid fa-play"></i>';$("music-state").textContent="PAUSED"}});audio.addEventListener("ended",()=>{toggle.innerHTML='<i class="fa-solid fa-play"></i>';$("music-state").textContent="READY"});apply(base);
 const preview=new URLSearchParams(location.search).has("preview");if(preview){$("studio-link").style.display="none";$("enter-screen").style.display="none";window.addEventListener("message",e=>{if(e.data?.type==="nebula-preview"&&e.data.profile)apply(e.data.profile)});window.parent.postMessage({type:"nebula-preview-ready"},"*")}
-async function loadCloud(){const c=window.NEBULA_SUPABASE,s=window.supabase;if(!c?.url||c.url.includes("YOUR_PROJECT")||!c?.anonKey||c.anonKey.includes("YOUR_")||!s?.createClient)return;try{const client=s.createClient(c.url,c.anonKey);const {data,error}=await client.from("nebula_profiles").select("profile").limit(1).maybeSingle();if(!error&&data?.profile)apply(data.profile)}catch(err){console.warn("Nebula cloud profile unavailable",err)}}
+async function setupPresence(client){
+ const label=$("presence-label"),dot=$("presence-dot");
+ if(!label||!dot)return;
+ const setStatus=online=>{label.textContent=online?"ONLINE":"OFFLINE";dot.classList.toggle("is-offline",!online);};
+ setStatus(false);
+ try{
+  const {data:{session}}=await client.auth.getSession();
+  let ownerId=session?.user?.id||null;
+  const channel=client.channel("nebula-owner-presence",{config:{presence:{key:ownerId||"visitor-"+Math.random().toString(36).slice(2)}}});
+  channel.on("presence",{event:"sync"},()=>{
+   const state=channel.presenceState();
+   const online=Object.values(state).flat().some(entry=>entry?.role==="owner");
+   setStatus(online);
+  });
+  const {error}=await channel.subscribe(async status=>{
+   if(status==="SUBSCRIBED"&&ownerId){
+    const {error:trackError}=await channel.track({role:"owner",user_id:ownerId,online_at:new Date().toISOString()});
+    if(trackError)console.warn("Nebula presence tracking unavailable",trackError);
+   }
+  });
+  if(error)throw error;
+  client.auth.onAuthStateChange(async(_event,nextSession)=>{
+   ownerId=nextSession?.user?.id||null;
+   if(ownerId){
+    const {error:trackError}=await channel.track({role:"owner",user_id:ownerId,online_at:new Date().toISOString()});
+    if(trackError)console.warn("Nebula presence tracking unavailable",trackError);
+   }else{
+    await channel.untrack();
+   }
+  });
+ }catch(err){setStatus(false);console.warn("Nebula live status unavailable",err);}
+}
+async function loadCloud(){const c=window.NEBULA_SUPABASE,s=window.supabase;if(!c?.url||c.url.includes("YOUR_PROJECT")||!c?.anonKey||c.anonKey.includes("YOUR_")||!s?.createClient)return;try{const client=s.createClient(c.url,c.anonKey);setupPresence(client);const {data,error}=await client.from("nebula_profiles").select("profile").limit(1).maybeSingle();if(!error&&data?.profile)apply(data.profile)}catch(err){console.warn("Nebula cloud profile unavailable",err)}}
 if(!preview)loadCloud();
 })();
